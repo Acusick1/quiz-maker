@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-const cli = (...args) => spawnSync(process.execPath, ['src/cli.js', ...args], { encoding: 'utf8' });
+const script = fileURLToPath(new URL('../src/cli.js', import.meta.url));
+const cli = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
 const strip = (text) => text.replaceAll(' *', '');
 
 test('the question sheet and the quizmaster copy match for the same --shuffle', () => {
@@ -17,9 +19,9 @@ test('--shuffle changes the order, and leaving it out means 1', () => {
   assert.notEqual(cli('--count', '10', '--shuffle', '1').stdout, cli('--count', '10', '--shuffle', '2').stdout);
 });
 
-for (const bad of ['abc', '1.5', '']) {
+for (const bad of ['abc', '1.5', '', '-3']) {
   test(`--shuffle ${JSON.stringify(bad)} is refused`, () => {
-    const result = cli('--shuffle', bad);
+    const result = cli(`--shuffle=${bad}`);
     assert.equal(result.status, 1);
     assert.match(result.stderr, /Shuffle must be a whole number/);
   });

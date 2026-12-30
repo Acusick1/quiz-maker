@@ -12,6 +12,7 @@ export function shuffle(items, seed, key) {
   return out;
 }
 
+/** FNV-1a: turns the text into a 32-bit number to start the generator from. */
 function hash(text) {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) {
@@ -20,6 +21,7 @@ function hash(text) {
   return h >>> 0;
 }
 
+/** Mulberry32: a small seeded generator of numbers in [0, 1). */
 function mulberry32(a) {
   return () => {
     a = (a + 0x6d2b79f5) | 0;

@@ -33,7 +33,8 @@ function run() {
     count: Number(values.count),
     topic: values.topic,
     maxDifficulty: Number(values['max-difficulty']),
-    shuffle: /^-?\d+$/.test(values.shuffle) ? Number(values.shuffle) : NaN,
+    // Number() would read '' as 0 and '0x10' as 16, so only plain digits count
+    shuffle: /^\d+$/.test(values.shuffle) ? Number(values.shuffle) : NaN,
   });
   const rounds = intoRounds(quiz, Number(values.rounds));
   if (values.sheet) return answerSheet(rounds);
